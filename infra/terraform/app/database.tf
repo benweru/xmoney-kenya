@@ -21,6 +21,12 @@ resource "aws_db_subnet_group" "main" {
   subnet_ids = aws_subnet.private[*].id
 }
 
+resource "aws_db_subnet_group" "public" {
+  count      = local.use_lambda ? 1 : 0
+  name       = "${local.name}-public"
+  subnet_ids = aws_subnet.public[*].id
+}
+
 resource "aws_db_instance" "main" {
   identifier     = local.name
   engine         = "postgres"
@@ -38,9 +44,11 @@ resource "aws_db_instance" "main" {
   storage_type          = "gp3"
   storage_encrypted     = true
 
-  db_subnet_group_name   = aws_db_subnet_group.main.name
+  # Lambda is outside the VPC (no NAT, no interface endpoints). It reaches Postgres
+  # on the public subnets. See ADR 022.
+  db_subnet_group_name   = local.use_lambda ? aws_db_subnet_group.public[0].name : aws_db_subnet_group.main.name
   vpc_security_group_ids = [aws_security_group.db.id]
-  publicly_accessible    = false
+  publicly_accessible    = local.use_lambda
   multi_az               = false
 
   backup_retention_period    = 7
@@ -60,7 +68,9 @@ resource "aws_db_instance" "main" {
   }
 }
 
+# Lambda mode owns start/stop from the request path. Terraform must not fight it.
 resource "aws_rds_instance_state" "main" {
+  count      = local.use_lambda ? 0 : 1
   identifier = aws_db_instance.main.identifier
   state      = var.awake ? "available" : "stopped"
 }
