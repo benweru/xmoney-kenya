@@ -86,7 +86,7 @@ Every number below comes from a command in this repo. Nothing is extrapolated.
 make demo
 ```
 
-- **Wallet PWA:** <http://localhost:3000> — seeded with `@amina`, `@baraka`, and `@wanjiku` on the mock M-PESA rail (register your own wallet or use the seeded accounts).
+- **Wallet PWA:** <http://localhost:3000> — click **Try demo as @amina** for an instant seeded wallet with balance and history (no sign-up needed), or register your own handle. Uses the mock M-PESA rail by default; the real Daraja sandbox rail also works.
 - **Operations console:** <http://localhost:3000/console/sign-in/> — staff handle `ops`, PIN `2580` (separate session from wallet users).
 - **API docs:** <http://127.0.0.1:8000/docs> (`X-Sandbox: true` and `X-Moves-Real-Money: false` on every response).
 - **Deeper notes:** [21 ADRs](docs/adr/README.md) · [product positioning](docs/positioning.md) · [runbooks](docs/runbooks/) · [developer reference](docs/developer-reference.md) · [contributing](CONTRIBUTING.md).
