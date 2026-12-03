@@ -72,9 +72,7 @@ export default function SignIn() {
           type="button"
           variant="secondary"
           loading={demoSignIn.isPending}
-          onClick={() =>
-            demoSignIn.mutate("amina", { onSuccess: () => router.replace("/home/") })
-          }
+          onClick={() => demoSignIn.mutate("amina", { onSuccess: () => router.replace("/home/") })}
         >
           Try demo as @amina
         </Button>
