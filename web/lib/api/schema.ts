@@ -1306,11 +1306,6 @@ export interface components {
        */
       wallet_account_id: string;
     };
-    /**
-     * Direction
-     * @enum {string}
-     */
-    Direction: "debit" | "credit";
     /** DemoSignInIn */
     DemoSignInIn: {
       /**
@@ -1319,6 +1314,11 @@ export interface components {
        */
       handle: string;
     };
+    /**
+     * Direction
+     * @enum {string}
+     */
+    Direction: "debit" | "credit";
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
