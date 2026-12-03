@@ -49,7 +49,7 @@ def _status() -> str:
     now = time.monotonic()
     if now < _cache_until and _cached_status:
         return _cached_status
-    import boto3
+    import boto3  # type: ignore[import-not-found]
 
     described = boto3.client("rds").describe_db_instances(DBInstanceIdentifier=identifier)
     status = str(described["DBInstances"][0]["DBInstanceStatus"])
@@ -76,7 +76,12 @@ def _touch() -> None:
         return
     import boto3
 
-    boto3.client("ssm").put_parameter(Name=name, Value=str(int(time.time())), Type="String", Overwrite=True)
+    boto3.client("ssm").put_parameter(
+        Name=name,
+        Value=str(int(time.time())),
+        Type="String",
+        Overwrite=True,
+    )
 
 
 def _idle() -> dict[str, Any]:
@@ -150,14 +155,18 @@ def _http(event: dict[str, Any], context: object) -> dict[str, Any]:
     expected = os.environ.get("ORIGIN_VERIFY", "")
     headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
     if expected and headers.get("x-origin-verify") != expected:
-        return {"statusCode": 403, "body": json.dumps({"error": "forbidden", "message": "Use the CloudFront URL."})}
+        return {
+            "statusCode": 403,
+            "body": json.dumps({"error": "forbidden", "message": "Use the CloudFront URL."}),
+        }
     _load_db_env()
     _migrate()
-    from mangum import Mangum
+    from mangum import Mangum  # type: ignore[import-not-found]
 
     from xmoney.main import app
 
-    return Mangum(app, lifespan="off")(event, context)
+    result: dict[str, Any] = Mangum(app, lifespan="off")(event, context)
+    return result
 
 
 def _migrate() -> None:
@@ -180,7 +189,8 @@ def _load_db_env() -> None:
     if public and not os.environ.get("PUBLIC_BASE_URL"):
         import boto3
 
-        os.environ["PUBLIC_BASE_URL"] = boto3.client("ssm").get_parameter(Name=public)["Parameter"]["Value"]
+        param = boto3.client("ssm").get_parameter(Name=public)
+        os.environ["PUBLIC_BASE_URL"] = param["Parameter"]["Value"]
     secret_id = os.environ.get("DB_SECRET_ARN", "")
     if not secret_id:
         _app_ready = True
