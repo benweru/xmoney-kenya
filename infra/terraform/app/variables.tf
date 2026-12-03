@@ -116,7 +116,7 @@ variable "db_instance_class" {
 variable "db_password_version" {
   description = "Bump to generate a new database password; then redeploy the API so tasks read it."
   type        = number
-  default     = 1
+  default     = 2
 }
 
 variable "restore_snapshot_identifier" {

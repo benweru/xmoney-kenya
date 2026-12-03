@@ -27,8 +27,18 @@ resource "aws_db_subnet_group" "public" {
   subnet_ids = aws_subnet.public[*].id
 }
 
+# Changing subnet group is not an in-place update. RDS rejects it inside one VPC,
+# and the AWS provider will otherwise send ModifyDBInstance. This value flips once,
+# which makes Terraform build a new instance instead.
+resource "terraform_data" "db_placement" {
+  input = local.use_lambda ? "public" : "private"
+}
+
 resource "aws_db_instance" "main" {
-  identifier     = local.name
+  # RDS refuses to move an instance between subnet groups in the same VPC.
+  # A different identifier forces a new instance in the public subnets. The old
+  # one is deleted afterwards and keeps a final snapshot. The new database is empty.
+  identifier     = local.use_lambda ? "${local.name}-public" : local.name
   engine         = "postgres"
   engine_version = "16"
   instance_class = var.db_instance_class
@@ -64,7 +74,9 @@ resource "aws_db_instance" "main" {
   apply_immediately            = true
 
   lifecycle {
-    ignore_changes = [snapshot_identifier]
+    ignore_changes        = [snapshot_identifier]
+    create_before_destroy = true
+    replace_triggered_by  = [terraform_data.db_placement]
   }
 }
 

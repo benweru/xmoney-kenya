@@ -61,8 +61,8 @@ resource "aws_iam_role_policy" "lambda" {
         Resource = aws_db_instance.main.arn
       },
       {
-        Effect   = "Allow"
-        Action   = ["ssm:GetParameter", "ssm:PutParameter"]
+        Effect = "Allow"
+        Action = ["ssm:GetParameter", "ssm:PutParameter"]
         Resource = [
           aws_ssm_parameter.idle[0].arn,
           "arn:${data.aws_partition.current.partition}:ssm:${var.region}:${local.account_id}:parameter/${local.name}/public-url",
@@ -103,21 +103,21 @@ resource "aws_lambda_function" "api" {
 
   environment {
     variables = {
-      SANDBOX_MODE                  = "true"
-      DB_HOST                       = aws_db_instance.main.address
-      DB_PORT                       = "5432"
-      DB_NAME                       = "xmoney"
-      DB_SSLMODE                    = "require"
-      DB_IDENTIFIER                 = aws_db_instance.main.identifier
-      DB_SECRET_ARN                 = aws_secretsmanager_secret.db.arn
-      PUBLIC_URL_PARAMETER          = "/${local.name}/public-url"
-      TRUSTED_PROXY_HOPS            = "1"
-      CONSOLE_MONEY_MOVING_ENABLED  = "false"
-      ORIGIN_VERIFY                 = random_password.origin_verify.result
-      IDLE_PARAMETER                = aws_ssm_parameter.idle[0].name
-      IDLE_SECONDS                  = tostring(var.idle_seconds)
-      WORKER_RULE                   = aws_cloudwatch_event_rule.outbox[0].name
-      PAYMENT_RAILS                 = jsonencode(local.rails)
+      SANDBOX_MODE                 = "true"
+      DB_HOST                      = aws_db_instance.main.address
+      DB_PORT                      = "5432"
+      DB_NAME                      = "xmoney"
+      DB_SSLMODE                   = "require"
+      DB_IDENTIFIER                = aws_db_instance.main.identifier
+      DB_SECRET_ARN                = aws_secretsmanager_secret.db.arn
+      PUBLIC_URL_PARAMETER         = "/${local.name}/public-url"
+      TRUSTED_PROXY_HOPS           = "1"
+      CONSOLE_MONEY_MOVING_ENABLED = "false"
+      ORIGIN_VERIFY                = random_password.origin_verify.result
+      IDLE_PARAMETER               = aws_ssm_parameter.idle[0].name
+      IDLE_SECONDS                 = tostring(var.idle_seconds)
+      WORKER_RULE                  = aws_cloudwatch_event_rule.outbox[0].name
+      PAYMENT_RAILS                = jsonencode(local.rails)
     }
   }
 
